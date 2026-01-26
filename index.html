@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Dame – Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+  <h1>Dame</h1>
+  <div class="topbar">
+    <div>Am Zug: <b id="turn">Rot</b></div>
+    <div>Zeit: <span id="time">60</span>s</div>
+  </div>
+
+  <div id="winnerDisplay"></div>
+
+  <div id="board"></div>
+
+  <div class="buttons">
+    <button class="btn primary" id="undoBtn">Undo</button>
+    <button class="btn primary" id="redoBtn">Redo</button>
+    <button class="btn secondary" id="resetBtn">Spiel zurücksetzen</button>
+  </div>
+
+  <div class="panel">
+    <h3>Zughistorie</h3>
+    <div class="table-wrapper">
+      <table id="movesTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Spieler</th>
+            <th>Zug</th>
+            <th>Aktion</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel accordion">
+    <div class="accordion-header">Statistiken</div>
+    <div class="accordion-content">
+      <table class="stats">
+        <tr>
+          <td>Rot geschlagen</td>
+          <td id="redCap">0</td>
+        </tr>
+        <tr>
+          <td>Schwarz geschlagen</td>
+          <td id="blackCap">0</td>
+        </tr>
+        <tr>
+          <td>Gewinner</td>
+          <td id="winner">–</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel accordion">
+    <div class="accordion-header">Spielanleitung</div>
+    <div class="accordion-content">
+      <ul>
+        <li>Diagonal ziehen</li>
+        <li>Pflichtschlagen</li>
+        <li>Mehrfachschlagen zwingend</li>
+        <li>Dame: vor & zurück</li>
+        <li>60 Sekunden pro Zug</li>
+        <li>Zeit abgelaufen → Gegner am Zug</li>
+        <li>Undo & Redo verfügbar</li>
+        <li>Gewinner bei keiner Figur oder keinem Zug</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
