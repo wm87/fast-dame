@@ -1,84 +1,202 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Dame auf Zeit in 3D, gegen den Computer oder zu zweit" />
+    <meta name="theme-color" content="#03080d" />
+    <title>Dame</title>
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:title" content="Fast Dame" />
+    <meta
+      property="og:description"
+      content="Dame auf Zeit als 3D-Brett. Sofort im Browser spielen, kostenlos und ohne Anmeldung."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:url" content="https://wm87.github.io/fast-dame/" />
+    <meta property="og:image" content="https://wm87.github.io/fast-dame/social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Linked here instead of imported in main.ts, so that it blocks the first paint. -->
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="is-loading">
+    <p class="loading">Das Brett wird aufgebaut …</p>
+    <div class="scene" id="scene" aria-hidden="true"></div>
 
-<head>
-  <meta charset="UTF-8">
-  <title>Dame – Portfolio</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-</head>
+    <header class="header">
+      <h1><img src="/favicon.svg" alt="" width="32" height="32" />Dame</h1>
+      <div class="header-actions">
+        <button class="button" id="camera" type="button" aria-label="Ansicht zurücksetzen" hidden>
+          Ansicht<span class="wide-only">&nbsp;zurücksetzen</span>
+        </button>
+        <button class="button" id="sound" type="button">Ton: an</button>
+        <button class="button" id="rules" type="button">Regeln</button>
+        <button class="button" id="menu" type="button">Menü</button>
+      </div>
+    </header>
 
-<body>
-  <h1>Dame</h1>
-  <div class="topbar">
-    <div>Am Zug: <b id="turn">Rot</b></div>
-    <div>Zeit: <span id="time">60</span>s</div>
-  </div>
+    <main class="main">
+      <div class="board-frame">
+        <div class="board" role="group" aria-label="Spielbrett">
+          <div class="tray" id="red-tray"></div>
+          <div class="ranks" id="ranks" aria-hidden="true"></div>
+          <div class="field" id="field"></div>
+          <div class="tray" id="black-tray"></div>
+          <div class="files" id="files" aria-hidden="true"></div>
+        </div>
+      </div>
 
-  <div id="winnerDisplay"></div>
+      <div class="viewport" id="viewport"></div>
 
-  <div id="board"></div>
+      <div class="dock">
+        <section class="player player--red" id="red-card">
+          <h2><span class="swatch"></span><span id="red-name">Rot</span></h2>
+          <dl>
+            <div>
+              <dt>Auf dem Brett</dt>
+              <dd id="red-pieces">12</dd>
+            </div>
+            <div>
+              <dt>Damen</dt>
+              <dd id="red-kings">0</dd>
+            </div>
+            <div>
+              <dt>Siege</dt>
+              <dd id="red-score">0</dd>
+            </div>
+          </dl>
+        </section>
 
-  <div class="buttons">
-    <button class="btn primary" id="undoBtn">Undo</button>
-    <button class="btn primary" id="redoBtn">Redo</button>
-    <button class="btn secondary" id="resetBtn">Spiel zurücksetzen</button>
-  </div>
+        <section class="controls" aria-label="Steuerung">
+          <div class="prompt">
+            <p class="status" id="status" role="status"></p>
+            <span class="clock" id="clock" role="timer" aria-label="Restzeit"></span>
+          </div>
+          <div class="actions">
+            <button class="button" id="undo" type="button">Zurücknehmen</button>
+            <button class="button" id="redo" type="button">Wiederholen</button>
+            <button class="button" id="new-game" type="button">Neues Spiel</button>
+          </div>
+        </section>
 
-  <div class="panel">
-    <h3>Zughistorie</h3>
-    <div class="table-wrapper">
-      <table id="movesTable">
+        <section class="player player--black" id="black-card">
+          <h2><span class="swatch"></span><span id="black-name">Schwarz</span></h2>
+          <dl>
+            <div>
+              <dt>Auf dem Brett</dt>
+              <dd id="black-pieces">12</dd>
+            </div>
+            <div>
+              <dt>Damen</dt>
+              <dd id="black-kings">0</dd>
+            </div>
+            <div>
+              <dt>Siege</dt>
+              <dd id="black-score">0</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="menu-dialog" aria-labelledby="menu-title">
+      <h2 id="menu-title">Menü</h2>
+      <div class="settings">
+        <label>
+          Gegner
+          <select id="mode">
+            <option value="computer">Computer</option>
+            <option value="local">Zu zweit</option>
+          </select>
+        </label>
+        <label>
+          Stärke
+          <select id="difficulty">
+            <option value="easy">Leicht</option>
+            <option value="medium">Mittel</option>
+            <option value="hard">Schwer</option>
+          </select>
+        </label>
+        <label>
+          Bedenkzeit
+          <select id="time-limit">
+            <option value="30">30 Sekunden pro Zug</option>
+            <option value="60">60 Sekunden pro Zug</option>
+            <option value="0">Ohne Uhr</option>
+          </select>
+        </label>
+      </div>
+      <h3>Statistik</h3>
+      <table class="stats">
         <thead>
           <tr>
-            <th>#</th>
-            <th>Spieler</th>
-            <th>Zug</th>
-            <th>Aktion</th>
+            <td></td>
+            <th scope="col" id="red-stats">Rot</th>
+            <th scope="col" id="black-stats">Schwarz</th>
           </tr>
         </thead>
-        <tbody></tbody>
+        <tbody id="stats"></tbody>
       </table>
-    </div>
-  </div>
+      <h3>Spielverlauf</h3>
+      <ol class="log" id="log"></ol>
+      <form method="dialog"><button class="button">Schließen</button></form>
+    </dialog>
 
-  <div class="panel accordion">
-    <div class="accordion-header">Statistiken</div>
-    <div class="accordion-content">
-      <table class="stats">
-        <tr>
-          <td>Rot geschlagen</td>
-          <td id="redCap">0</td>
-        </tr>
-        <tr>
-          <td>Schwarz geschlagen</td>
-          <td id="blackCap">0</td>
-        </tr>
-        <tr>
-          <td>Gewinner</td>
-          <td id="winner">–</td>
-        </tr>
-      </table>
-    </div>
-  </div>
-
-  <div class="panel accordion">
-    <div class="accordion-header">Spielanleitung</div>
-    <div class="accordion-content">
+    <dialog id="rules-dialog" aria-labelledby="rules-title">
+      <h2 id="rules-title">Regeln</h2>
       <ul>
-        <li>Diagonal ziehen</li>
-        <li>Pflichtschlagen</li>
-        <li>Mehrfachschlagen zwingend</li>
-        <li>Dame: vor & zurück</li>
-        <li>60 Sekunden pro Zug</li>
-        <li>Zeit abgelaufen → Gegner am Zug</li>
-        <li>Undo & Redo verfügbar</li>
-        <li>Gewinner bei keiner Figur oder keinem Zug</li>
+        <li>Rot beginnt. Gezogen wird schräg auf das nächste freie dunkle Feld.</li>
+        <li>Einfache Steine ziehen und schlagen nur vorwärts.</li>
+        <li>
+          Geschlagen wird, indem ein Stein über einen gegnerischen auf das freie Feld dahinter
+          springt.
+        </li>
+        <li>Schlagen ist Pflicht. Bei mehreren Möglichkeiten darfst du wählen.</li>
+        <li>Kann derselbe Stein danach weiter schlagen, muss er es tun.</li>
+        <li>
+          Wer die letzte Reihe erreicht, wird zur Dame. Sie zieht und schlägt auch rückwärts, aber
+          immer nur ein Feld weit.
+        </li>
+        <li>
+          Nach dem ersten Zug läuft die Uhr. Ist die Zeit um, kommt der Gegner an die Reihe. Bereits
+          geschlagene Steine bleiben geschlagen.
+        </li>
+        <li>Verloren hat, wer keine Steine mehr hat oder nicht mehr ziehen kann.</li>
+        <li>
+          Unentschieden ist es, wenn dieselbe Stellung zum dritten Mal vorkommt oder 50 Züge in
+          Folge nur Damen ziehen, ohne zu schlagen.
+        </li>
       </ul>
-    </div>
-  </div>
+      <p><strong>Schreibweise:</strong> c3-d4 zieht, c3xe5xg7 schlägt zwei Steine.</p>
+      <p><strong>Kamera:</strong> Ziehen dreht die Ansicht, Mausrad oder zwei Finger zoomen.</p>
+      <p>
+        <strong>Tasten:</strong> U nimmt zurück, R wiederholt, N startet ein neues Spiel, Esc hebt
+        die Auswahl auf.
+      </p>
+      <form method="dialog"><button class="button">Schließen</button></form>
+    </dialog>
 
-  <script src="script.js"></script>
-</body>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Neues Spiel starten?</h2>
+      <p>Das laufende Spiel geht verloren. Die Siege bleiben erhalten.</p>
+      <form method="dialog">
+        <button class="button" value="">Weiterspielen</button>
+        <button class="button" value="new-game">Neues Spiel</button>
+      </form>
+    </dialog>
 
+    <dialog id="result-dialog" aria-labelledby="result-title">
+      <h2 id="result-title"></h2>
+      <p id="result-text"></p>
+      <form method="dialog">
+        <button class="button" value="">Brett ansehen</button>
+        <button class="button" value="new-game">Neues Spiel</button>
+      </form>
+    </dialog>
+  </body>
 </html>
